@@ -1,0 +1,16 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>Імпорт бази даних</h1>
+    <p>Вибери локальний файл wishlist.db для перенесення подарунків.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="database" accept=".db" required>
+        <button type="submit">Завантажити базу даних</button>
+    </form>
+
+    <p>Поточна база буде збережена в резервній копії перед заміною.</p>
+</div>
+{% endblock %}

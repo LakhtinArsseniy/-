@@ -340,6 +340,56 @@ def card_transfer(gift_id):
         card_number=CARD_NUMBER
     )
 
+
+@app.route("/admin/import-database", methods=["GET", "POST"])
+@admin_required
+def import_database():
+    if request.method == "POST":
+        uploaded = request.files.get("database")
+
+        if not uploaded or not uploaded.filename:
+            flash("Вибери файл wishlist.db.", "error")
+            return redirect(url_for("import_database"))
+
+        import tempfile
+
+        temp_path = DB_PATH + ".upload"
+        backup_path = DB_PATH + ".before_import"
+
+        try:
+            uploaded.save(temp_path)
+
+            check = sqlite3.connect(temp_path)
+            result = check.execute("PRAGMA integrity_check").fetchone()[0]
+            gifts_count = check.execute(
+                "SELECT COUNT(*) FROM gifts"
+            ).fetchone()[0]
+            check.close()
+
+            if result != "ok" or gifts_count == 0:
+                os.remove(temp_path)
+                flash("Файл бази даних не пройшов перевірку.", "error")
+                return redirect(url_for("import_database"))
+
+            if os.path.exists(DB_PATH):
+                import shutil
+                shutil.copy2(DB_PATH, backup_path)
+
+            os.replace(temp_path, DB_PATH)
+
+            flash(f"Базу успішно імпортовано. Подарунків: {gifts_count}.", "success")
+            return redirect(url_for("admin"))
+
+        except Exception:
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+            app.logger.exception("Database import failed")
+            flash("Не вдалося імпортувати базу даних.", "error")
+            return redirect(url_for("import_database"))
+
+    return render_template("import_database.html")
+
+
 init_db()
 
 if __name__ == "__main__":
