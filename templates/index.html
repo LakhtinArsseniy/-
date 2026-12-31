@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Мій Wishlist — список бажань{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow"><span class="live-dot"></span> PERSONAL GIFT LIST</div>
+  <h1>Мій <span>Wishlist</span><i>✦</i></h1>
+  <p class="hero-copy">Тут зібрані речі, які я давно хочу. Обирай те, що тобі до душі, та бронюй подарунок — так ми уникнемо повторів 💜</p>
+  <div class="hero-meta"><span>✧ Обирай з любов’ю</span><span>✧ Даруй з радістю</span></div>
+</section>
+
+<section class="section-head">
+  <div><div class="eyebrow">THE COLLECTION</div><h2>Список бажань <span class="count">{{ gifts|length }}</span></h2></div>
+  <a class="text-link" href="#suggest">Запропонувати подарунок ↗</a>
+</section>
+
+{% if gifts %}
+<div class="gift-grid">
+{% for gift in gifts %}
+  <article class="gift-card">
+    <div class="gift-image">
+      {% if gift.image_url %}<img src="{{ gift.image_url }}" alt="{{ gift.title }}" loading="lazy">{% else %}<div class="image-placeholder"><span>✧</span><small>GIFT IDEA</small></div>{% endif %}
+      <span class="category-tag">{{ gift.category }}</span>
+    </div>
+    <div class="gift-content">
+      <div class="gift-title-row"><h3>{{ gift.title }}</h3>{% if gift.price %}<span class="price">{{ gift.price }}</span>{% endif %}</div>
+      {% if gift.description %}<p class="description">{{ gift.description }}</p>{% endif %}
+      {% if gift.target_amount and gift.target_amount > 0 %}
+        <div class="funding-box">
+          <div class="funding-top"><b>Спільний збір</b><span>{{ "%.0f"|format(gift.raised_amount) }} / {{ "%.0f"|format(gift.target_amount) }} ₴</span></div>
+          <div class="funding-track"><div class="funding-fill" style="width: {{ [((gift.raised_amount / gift.target_amount) * 100), 100]|min }}%"></div></div>
+          <small>{{ gift.contributor_count }} підтверджених внесків · {{ "%.0f"|format((gift.target_amount - gift.raised_amount) if gift.target_amount > gift.raised_amount else 0) }} ₴ залишилось</small>
+        </div>
+        <form class="contribution-form" method="post" action="{{ url_for('contribute', gift_id=gift.id) }}">
+          <input name="person_name" placeholder="Твоє ім’я" required maxlength="80">
+          <input name="amount" type="number" min="1" step="1" placeholder="Сума внеску, грн" required>
+          <button class="button button-primary" type="submit">Зробити внесок <span>↗</span></button>
+        </form>
+      {% endif %}
+        <a class="button button-card-transfer"
+          href="https://send.monobank.ua/5SzXy3aJ91"
+          target="_blank"
+          rel="noopener noreferrer">
+            <span>Скинутися на подарунок</span>
+            <span>↗</span>
+        </a>
+      {% if gift.booked_by %}
+        <div class="booked"><span>✓</span><div><b>Уже обрано</b><small>Бронює: {{ gift.booked_by }}</small></div></div>
+      {% else %}
+        <form class="booking-form" method="post" action="{{ url_for('book', gift_id=gift.id) }}">
+          <input name="person_name" placeholder="Твоє ім’я" required maxlength="80">
+          <input name="note" placeholder="Коментар (необов’язково)" maxlength="180">
+          <button class="button button-primary" type="submit">Забронювати подарунок <span>↗</span></button>
+        </form>
+      {% endif %}
+      {% if gift.shop_url %}<a class="shop-link" href="{{ gift.shop_url }}" target="_blank" rel="noopener noreferrer">Переглянути в магазині ↗</a>{% endif %}
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><div class="empty-icon">✧</div><h3>Тут скоро з’являться бажання</h3><p>Список поки порожній. Але це ненадовго — подарунки вже на підході.</p></div>
+{% endif %}
+
+<section class="suggest-section" id="suggest">
+  <div class="suggest-copy"><div class="eyebrow">YOUR IDEA MATTERS</div><h2>Є власна ідея?</h2><p>Можеш запропонувати подарунок, якого ще немає у списку. Це буде приємний сюрприз!</p></div>
+  <form class="suggest-form" method="post" action="{{ url_for('suggest') }}">
+    <input name="person_name" placeholder="Твоє ім’я" required maxlength="80">
+    <input name="title" placeholder="Що хочеш подарувати?" required maxlength="120">
+    <input name="link" placeholder="Посилання на товар (необов’язково)" type="url">
+    <textarea name="note" placeholder="Коментар (необов’язково)" rows="3" maxlength="500"></textarea>
+    <button class="button button-primary" type="submit">Надіслати ідею <span>↗</span></button>
+  </form>
+</section>
+{% endblock %}

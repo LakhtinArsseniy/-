@@ -1,0 +1,286 @@
+
+{% extends "base.html" %}
+
+{% block title %}Керування Wishlist{% endblock %}
+
+{% block content %}
+
+<section class="admin-heading">
+    <div>
+        <div class="eyebrow">CONTROL CENTER</div>
+        <h1>Керування <span>Wishlist</span></h1>
+    </div>
+
+    <form method="post" action="{{ url_for('admin_logout') }}">
+        <button class="button button-muted">Вийти</button>
+    </form>
+</section>
+
+<!-- ДОДАВАННЯ ПОДАРУНКА -->
+<section class="admin-panel">
+    <h2>＋ Додати подарунок</h2>
+
+    <form class="admin-form" method="post" action="{{ url_for('add_gift') }}">
+        <input name="title" placeholder="Назва подарунка" required>
+
+        <select name="category">
+            {% for c in categories %}
+                <option>{{ c }}</option>
+            {% endfor %}
+        </select>
+
+        <input name="price" placeholder="Ціна, наприклад 2 500 грн">
+
+        <input name="image_url" placeholder="Посилання на зображення">
+
+        <input name="shop_url" placeholder="Посилання на магазин">
+
+        <input
+            name="target_amount"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="Ціль збору, грн (0 — без збору)"
+        >
+
+        <textarea
+            name="description"
+            placeholder="Опис подарунка"
+            rows="3"
+        ></textarea>
+
+        <button class="button button-primary" type="submit">
+            Додати до списку ↗
+        </button>
+    </form>
+</section>
+
+<!-- ПОДАРУНКИ ТА БРОНЮВАННЯ -->
+<section class="admin-panel">
+    <h2>Подарунки та бронювання</h2>
+
+    {% for gift in gifts %}
+
+    <div class="admin-row admin-gift-row">
+
+        <div class="admin-gift-info">
+            <b>{{ gift.title }}</b>
+
+            <small>
+                {{ gift.category }}
+                {% if gift.price %}
+                    · {{ gift.price }}
+                {% endif %}
+            </small>
+
+            {% if gift.description %}
+                <small>{{ gift.description }}</small>
+            {% endif %}
+
+            {% if gift.booked_by %}
+                <small class="booked-text">
+                    Забронював(-ла): {{ gift.booked_by }}
+                    {% if gift.booking_note %}
+                        · {{ gift.booking_note }}
+                    {% endif %}
+                </small>
+            {% else %}
+                <small>Ще не заброньовано</small>
+            {% endif %}
+        </div>
+
+        <!-- РЕДАГУВАННЯ ПОДАРУНКА -->
+        <form
+            class="gift-edit-form"
+            method="post"
+            action="{{ url_for('update_gift', gift_id=gift.id) }}"
+        >
+
+            <label>Назва подарунка</label>
+            <input
+                name="title"
+                value="{{ gift.title }}"
+                placeholder="Назва"
+                required
+            >
+
+            <label>Опис подарунка</label>
+            <textarea
+                name="description"
+                rows="3"
+                placeholder="Опис подарунка"
+            >{{ gift.description or '' }}</textarea>
+
+            <label>Ціна</label>
+            <input
+                name="price"
+                value="{{ gift.price or '' }}"
+                placeholder="Ціна для відображення"
+            >
+
+            <label>Ціль збору, грн</label>
+            <input
+                name="target_amount"
+                type="number"
+                min="0"
+                step="1"
+                value="{{ gift.target_amount or 0 }}"
+            >
+
+            <label>Посилання на магазин</label>
+            <input
+                name="shop_url"
+                type="url"
+                value="{{ gift.shop_url or '' }}"
+                placeholder="Посилання на магазин"
+            >
+
+            <button class="button button-primary" type="submit">
+                Зберегти зміни
+            </button>
+
+        </form>
+
+        <!-- ДІЇ -->
+        <div class="row-actions">
+
+            {% if gift.booked_by %}
+                <form
+                    method="post"
+                    action="{{ url_for('cancel_booking', gift_id=gift.id) }}"
+                    onsubmit="return confirm('Скасувати бронювання?')"
+                >
+                    <button class="button button-muted" type="submit">
+                        Скасувати бронь
+                    </button>
+                </form>
+            {% endif %}
+
+            <form
+                method="post"
+                action="{{ url_for('delete_gift', gift_id=gift.id) }}"
+                onsubmit="return confirm('Видалити подарунок?')"
+            >
+                <button class="button button-danger" type="submit">
+                    Видалити
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    {% else %}
+        <p class="muted">Подарунків поки немає.</p>
+    {% endfor %}
+
+</section>
+
+<!-- ВНЕСКИ -->
+<section class="admin-panel">
+    <h2>Внески на подарунки</h2>
+
+    {% for c in contributions %}
+
+    <div class="admin-row">
+
+        <div>
+            <b>
+                {{ c.gift_title }} · {{ "%.0f"|format(c.amount) }} ₴
+            </b>
+
+            <small>
+                Від: {{ c.person_name }} ·
+
+                {% if c.confirmed %}
+                    <span class="booked-text">Підтверджено</span>
+                {% else %}
+                    <span class="pending-text">
+                        Очікує перевірки оплати
+                    </span>
+                {% endif %}
+            </small>
+        </div>
+
+        <div class="row-actions">
+
+            {% if not c.confirmed %}
+                <form
+                    method="post"
+                    action="{{ url_for('confirm_contribution', contribution_id=c.id) }}"
+                >
+                    <button class="button button-primary" type="submit">
+                        Підтвердити
+                    </button>
+                </form>
+            {% endif %}
+
+            <form
+                method="post"
+                action="{{ url_for('delete_contribution', contribution_id=c.id) }}"
+                onsubmit="return confirm('Видалити запис про внесок?')"
+            >
+                <button class="button button-danger" type="submit">
+                    Видалити
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    {% else %}
+        <p class="muted">Внесків поки немає.</p>
+    {% endfor %}
+
+</section>
+
+<!-- ПРОПОЗИЦІЇ ВІД РІДНИХ -->
+<section class="admin-panel">
+    <h2>Ідеї від рідних</h2>
+
+    {% for s in suggestions %}
+
+    <div class="admin-row">
+
+        <div>
+            <b>{{ s.title }}</b>
+
+            <small>
+                Від: {{ s.person_name }}
+                {% if s.note %}
+                    · {{ s.note }}
+                {% endif %}
+            </small>
+
+            {% if s.link %}
+                <a
+                    class="shop-link"
+                    href="{{ s.link }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Відкрити посилання ↗
+                </a>
+            {% endif %}
+        </div>
+
+        <form
+            method="post"
+            action="{{ url_for('delete_suggestion', suggestion_id=s.id) }}"
+            onsubmit="return confirm('Видалити пропозицію?')"
+        >
+            <button class="button button-danger" type="submit">
+                Видалити
+            </button>
+        </form>
+
+    </div>
+
+    {% else %}
+        <p class="muted">Нових пропозицій поки немає.</p>
+    {% endfor %}
+
+</section>
+
+{% endblock %}
