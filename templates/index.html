@@ -36,13 +36,15 @@
           <button class="button button-primary" type="submit">Зробити внесок <span>↗</span></button>
         </form>
       {% endif %}
+
         <a class="button button-card-transfer"
-          href="https://send.monobank.ua/5SzXy3aJ91"
+          href="https://send.monobank.ua/jar/2sQVMRp8fD"
           target="_blank"
           rel="noopener noreferrer">
             <span>Скинутися на подарунок</span>
             <span>↗</span>
         </a>
+
       {% if gift.booked_by %}
         <div class="booked"><span>✓</span><div><b>Уже обрано</b><small>Бронює: {{ gift.booked_by }}</small></div></div>
       {% else %}
