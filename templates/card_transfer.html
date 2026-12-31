@@ -1,71 +1,42 @@
-
 {% extends "base.html" %}
 
-{% block title %}Переказ на картку{% endblock %}
+{% block title %}Поповнити Monobank Банку{% endblock %}
 
 {% block content %}
 <section class="payment-card">
 
-    <div class="eyebrow">GIFT CONTRIBUTION</div>
+    <div class="eyebrow">WISHLIST CONTRIBUTION</div>
 
     <h1>Долучитися до <span>подарунка</span></h1>
 
     <p class="payment-intro">
         Ти обрав(-ла): <b>{{ gift.title }}</b>.
-        Можеш переказати будь-яку суму
-        на картку власника Wishlist.
+        Можеш переказати будь-яку суму на нашу Monobank Банку.
     </p>
-
-    {% if card_number %}
 
     <div class="card-number-box">
 
-        <small>НОМЕР КАРТКИ</small>
+        <small>WISHLIST MONOBANK БАНКА</small>
 
-        <div class="card-number" id="cardNumber">
-            {{ card_number }}
-        </div>
-
-        <button
+        <a
             class="button button-primary"
-            type="button"
-            onclick="copyCard()">
-            Скопіювати номер картки
-        </button>
+            href="https://send.monobank.ua/jar/2sQVMRp8fD"
+            target="_blank"
+            rel="noopener noreferrer">
+            Поповнити Банку
+        </a>
 
     </div>
 
     <p class="payment-note">
-        Після переказу повідом власнику про суму,
-        щоб він міг врахувати внесок.
+        Після переказу, будь ласка, напиши у коментарі до платежу,
+        від кого надійшли гроші, щоб власник Wishlist міг
+        правильно врахувати внесок.
     </p>
-
-    {% else %}
-
-    <div class="notice">
-        Номер картки ще не додано.
-    </div>
-
-    {% endif %}
 
     <a class="text-link" href="{{ url_for('index') }}">
         ← Повернутися до Wishlist
     </a>
 
 </section>
-
-<script>
-function copyCard() {
-    const card = document.getElementById("cardNumber");
-    const number = card.innerText.trim();
-
-    navigator.clipboard.writeText(number).then(() => {
-        document.querySelector(".card-number-box button")
-            .innerText = "Скопійовано ✓";
-    }).catch(() => {
-        alert("Скопіюй номер картки вручну.");
-    });
-}
-</script>
-
 {% endblock %}

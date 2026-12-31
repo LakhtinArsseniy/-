@@ -1,36 +1,51 @@
+
 {% extends "base.html" %}
-{% block title %}Переказ на картку{% endblock %}
+
+{% block title %}Поповнення Monobank Банки{% endblock %}
+
 {% block content %}
 <section class="payment-card">
-  <div class="eyebrow">GIFT CONTRIBUTION</div>
+  <div class="eyebrow">WISHLIST CONTRIBUTION</div>
+
   <h1>Дякуємо, що <span>долучаєшся!</span></h1>
-  <p class="payment-intro">Заявку на внесок збережено. Щоб завершити переказ, надішли вказану суму на картку власника Wishlist.</p>
+
+  <p class="payment-intro">
+    Твоя заявка на внесок збережена. Натисни кнопку нижче,
+    щоб поповнити нашу Monobank Банку.
+  </p>
+
   <div class="payment-summary">
-    <small>Подарунок</small><b>{{ contribution.gift_title }}</b>
-    <small>Ім’я</small><b>{{ contribution.person_name }}</b>
-    <small>Сума переказу</small><strong>{{ "%.2f"|format(contribution.amount) }} ₴</strong>
+    <small>Подарунок</small>
+    <b>{{ contribution.gift_title }}</b>
+
+    <small>Ім’я</small>
+    <b>{{ contribution.person_name }}</b>
+
+    <small>Сума внеску</small>
+    <strong>{{ "%.2f"|format(contribution.amount) }} ₴</strong>
   </div>
-  {% if card_number %}
-    <div class="card-number-box">
-      <small>НОМЕР КАРТКИ</small>
-      <div class="card-number" id="cardNumber">{{ card_number }}</div>
-      <button class="button button-primary" type="button" onclick="copyCard()">Скопіювати номер картки</button>
-    </div>
-  {% else %}
-    <div class="notice">Номер картки ще не додано власником сайту. Заявка збережена, але переказ поки недоступний.</div>
-  {% endif %}
-  <p class="payment-note">Після переказу власник перевірить надходження та підтвердить внесок. Прогрес збору оновиться після підтвердження.</p>
-  <a class="text-link" href="{{ url_for('index') }}">← Повернутися до Wishlist</a>
+
+  <div class="card-number-box">
+    <small>WISHLIST MONOBANK БАНКА</small>
+
+    <a
+      class="button button-primary"
+      href="https://send.monobank.ua/jar/2sQVMRp8fD"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Поповнити Банку
+    </a>
+  </div>
+
+  <p class="payment-note">
+    Після переказу, будь ласка, напиши у коментарі до платежу,
+    від кого надійшли гроші. Власник Wishlist перевірить
+    надходження та підтвердить внесок.
+  </p>
+
+  <a class="text-link" href="{{ url_for('index') }}">
+    ← Повернутися до Wishlist
+  </a>
 </section>
-<script>
-function copyCard() {
-  const value = document.getElementById('cardNumber').innerText.trim();
-  navigator.clipboard.writeText(value).then(() => {
-    const button = document.querySelector('.card-number-box button');
-    button.innerText = 'Скопійовано ✓';
-  }).catch(() => {
-    alert('Не вдалося скопіювати автоматично. Виділіть номер картки та скопіюйте його вручну.');
-  });
-}
-</script>
 {% endblock %}
