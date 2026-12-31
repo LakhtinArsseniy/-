@@ -11,7 +11,7 @@ app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
 DB_PATH = os.environ.get("WISHLIST_DB", "wishlist.db")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "change-me")
 CARD_NUMBER = os.environ.get("CARD_NUMBER", "")
-MONOBANK_LINK = "https://send.monobank.ua/5SzXy3aJ91"
+MONOBANK_LINK = "https://send.monobank.ua/jar/2sQVMRp8fD"
 
 CATEGORIES = ["Техніка", "Одяг", "Аксесуари", "Для дому", "Хобі", "Враження", "Інше"]
 
