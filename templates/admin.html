@@ -16,7 +16,6 @@
     </form>
 </section>
 
-<!-- ДОДАВАННЯ ПОДАРУНКА -->
 <section class="admin-panel">
     <h2>＋ Додати подарунок</h2>
 
@@ -31,9 +30,9 @@
 
         <input name="price" placeholder="Ціна, наприклад 2 500 грн">
 
-        <input name="image_url" placeholder="Посилання на зображення">
+        <input name="image_url" type="url" placeholder="Посилання на зображення">
 
-        <input name="shop_url" placeholder="Посилання на магазин">
+        <input name="shop_url" type="url" placeholder="Посилання на магазин">
 
         <input
             name="target_amount"
@@ -43,11 +42,7 @@
             placeholder="Ціль збору, грн (0 — без збору)"
         >
 
-        <textarea
-            name="description"
-            placeholder="Опис подарунка"
-            rows="3"
-        ></textarea>
+        <textarea name="description" placeholder="Опис подарунка" rows="3"></textarea>
 
         <button class="button button-primary" type="submit">
             Додати до списку ↗
@@ -55,7 +50,6 @@
     </form>
 </section>
 
-<!-- ПОДАРУНКИ ТА БРОНЮВАННЯ -->
 <section class="admin-panel">
     <h2>Подарунки та бронювання</h2>
 
@@ -64,13 +58,19 @@
     <div class="admin-row admin-gift-row">
 
         <div class="admin-gift-info">
+            {% if gift.image_url %}
+                <img
+                    src="{{ gift.image_url }}"
+                    alt="{{ gift.title }}"
+                    style="width:120px;height:120px;object-fit:cover;border-radius:12px;margin-bottom:10px;"
+                >
+            {% endif %}
+
             <b>{{ gift.title }}</b>
 
             <small>
                 {{ gift.category }}
-                {% if gift.price %}
-                    · {{ gift.price }}
-                {% endif %}
+                {% if gift.price %} · {{ gift.price }}{% endif %}
             </small>
 
             {% if gift.description %}
@@ -80,16 +80,13 @@
             {% if gift.booked_by %}
                 <small class="booked-text">
                     Забронював(-ла): {{ gift.booked_by }}
-                    {% if gift.booking_note %}
-                        · {{ gift.booking_note }}
-                    {% endif %}
+                    {% if gift.booking_note %} · {{ gift.booking_note }}{% endif %}
                 </small>
             {% else %}
                 <small>Ще не заброньовано</small>
             {% endif %}
         </div>
 
-        <!-- РЕДАГУВАННЯ ПОДАРУНКА -->
         <form
             class="gift-edit-form"
             method="post"
@@ -97,19 +94,18 @@
         >
 
             <label>Назва подарунка</label>
-            <input
-                name="title"
-                value="{{ gift.title }}"
-                placeholder="Назва"
-                required
-            >
+            <input name="title" value="{{ gift.title }}" required>
 
             <label>Опис подарунка</label>
-            <textarea
-                name="description"
-                rows="3"
-                placeholder="Опис подарунка"
-            >{{ gift.description or '' }}</textarea>
+            <textarea name="description" rows="3">{{ gift.description or '' }}</textarea>
+
+            <label>Посилання на фото</label>
+            <input
+                name="image_url"
+                type="url"
+                value="{{ gift.image_url or '' }}"
+                placeholder="https://example.com/photo.jpg"
+            >
 
             <label>Ціна</label>
             <input
@@ -141,7 +137,6 @@
 
         </form>
 
-        <!-- ДІЇ -->
         <div class="row-actions">
 
             {% if gift.booked_by %}
@@ -176,7 +171,6 @@
 
 </section>
 
-<!-- ВНЕСКИ -->
 <section class="admin-panel">
     <h2>Внески на подарунки</h2>
 
@@ -185,9 +179,7 @@
     <div class="admin-row">
 
         <div>
-            <b>
-                {{ c.gift_title }} · {{ "%.0f"|format(c.amount) }} ₴
-            </b>
+            <b>{{ c.gift_title }} · {{ "%.0f"|format(c.amount) }} ₴</b>
 
             <small>
                 Від: {{ c.person_name }} ·
@@ -195,9 +187,7 @@
                 {% if c.confirmed %}
                     <span class="booked-text">Підтверджено</span>
                 {% else %}
-                    <span class="pending-text">
-                        Очікує перевірки оплати
-                    </span>
+                    <span class="pending-text">Очікує перевірки оплати</span>
                 {% endif %}
             </small>
         </div>
@@ -235,7 +225,6 @@
 
 </section>
 
-<!-- ПРОПОЗИЦІЇ ВІД РІДНИХ -->
 <section class="admin-panel">
     <h2>Ідеї від рідних</h2>
 
@@ -248,18 +237,11 @@
 
             <small>
                 Від: {{ s.person_name }}
-                {% if s.note %}
-                    · {{ s.note }}
-                {% endif %}
+                {% if s.note %} · {{ s.note }}{% endif %}
             </small>
 
             {% if s.link %}
-                <a
-                    class="shop-link"
-                    href="{{ s.link }}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
+                <a class="shop-link" href="{{ s.link }}" target="_blank" rel="noopener noreferrer">
                     Відкрити посилання ↗
                 </a>
             {% endif %}

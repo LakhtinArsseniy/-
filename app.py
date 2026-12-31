@@ -236,11 +236,13 @@ def add_gift():
     flash("Подарунок додано.", "success")
     return redirect(url_for("admin"))
 
+
 @app.post("/admin/gift/<int:gift_id>/update")
 @admin_required
 def update_gift(gift_id):
     title = request.form.get("title", "").strip()
     description = request.form.get("description", "").strip()
+    image_url = request.form.get("image_url", "").strip()
 
     try:
         target_amount = float(request.form.get("target_amount", "0") or 0)
@@ -254,11 +256,13 @@ def update_gift(gift_id):
     with db() as con:
         con.execute(
             """UPDATE gifts
-               SET title=?, description=?, target_amount=?, price=?, shop_url=?
+               SET title=?, description=?, image_url=?,
+                   target_amount=?, price=?, shop_url=?
                WHERE id=?""",
             (
                 title,
                 description,
+                image_url,
                 target_amount,
                 request.form.get("price", "").strip(),
                 request.form.get("shop_url", "").strip(),
@@ -268,6 +272,7 @@ def update_gift(gift_id):
 
     flash("Подарунок успішно оновлено.", "success")
     return redirect(url_for("admin"))
+
 
 @app.post("/admin/gift/<int:gift_id>/delete")
 @admin_required
